@@ -62,6 +62,31 @@ In the  control flow activities like ForEach activity, you can provide an array 
 
 You can use @activity('activity name') to capture output of activity and make decisions. Consider a web activity called Web1. For placing the output of the first activity in the body of the second, the expression generally looks like: @activity('Web1').output or @activity('Web1').output.data or something similar depending upon what the output of the first activity looks like. 
 
+## Null-safe property access
+
+Use the null-safe property access operator (`?.`) when a property might not exist. If the property is missing, or the value before the operator is null, the expression evaluates to null instead of failing.
+
+For example, the following expression safely reads an optional property from an activity output:
+
+```text
+@activity('CopyActivity').output?.filesRead
+```
+
+You can use the operator for nested properties. This example safely reads an optional `delta.type` value from a JSON pipeline parameter:
+
+```text
+@json(string(pipeline().parameters.activity_metadata))?.delta?.type
+```
+
+Combine null-safe property access with `coalesce` when you need a default value:
+
+```text
+@coalesce(
+    json(string(pipeline().parameters.activity_metadata))?.delta?.type,
+    'Full'
+)
+```
+
 ## Examples
 
 ### Complex expression example
